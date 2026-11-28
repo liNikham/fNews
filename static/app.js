@@ -306,7 +306,7 @@ function renderGridView(articles, container) {
 
             <div>
                 <div class="card-actions-row">
-                    <button class="btn btn-investigate" onclick="openFeynmanModal(${article.id})" title="Open the Deep Walk: the fact, the system, the math, the incentives, your money">
+                    <button class="btn btn-investigate" onclick="openFeynmanModal(${article.id})" title="Open the Deep Walk: the fact, what it is really saying, who feels it, and what you can do">
                         <span>Explain Story ➔</span>
                     </button>
 
@@ -622,11 +622,11 @@ function triggerModalOnDemandSimplify() {
     const label = btn ? btn.querySelector('span') : null;
     const steps = [
         'Reading the article…',
-        'Entering the institution…',
-        'Deriving the equation…',
-        'Interrogating the claim…',
-        'Checking your ₹50,000…',
-        'Building the frame…'
+        'Asking what it is really saying…',
+        'Mapping who feels it…',
+        'Checking the long-term lesson…',
+        'Humanizing the prose…',
+        'Finishing the walk…'
     ];
     let stepIndex = 0;
     let timer = null;
@@ -638,7 +638,7 @@ function triggerModalOnDemandSimplify() {
         if (label) label.textContent = steps[stepIndex];
     }, 4200);
 
-    showToast('Walking through the system. This usually takes 20–60 seconds.', 'info', 4200);
+    showToast('Two passes: the walk, then the humanizer. This can take about a minute.', 'info', 4600);
 
     fetch(`/api/simplify/${articleId}`, { method: 'POST' })
         .then(async (res) => {
