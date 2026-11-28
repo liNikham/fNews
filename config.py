@@ -34,20 +34,17 @@ USER_PROFILE = {
     "emergency_months_target": 6,
 }
 
-# Explicit assumptions used for the server-checked arithmetic strip.
-ASSUMED_SAVINGS_RATE_PCT = 3.0
-ASSUMED_INFLATION_PCT = 5.0
-ASSUMED_SIP_RETURN_PCT = 12.0
-ASSUMED_SIP_MONTHLY_INR = 10000
-ASSUMED_SIP_YEARS = 10
-ASSUMED_HOME_LOAN_INR = 3000000
-ASSUMED_HOME_LOAN_RATE_PCT = 8.5
-ASSUMED_HOME_LOAN_YEARS = 20
-
-# The Deep Walk engine
-DEEP_WALK_VERSION = 1
+# The Deep Walk engine. Version 2 is the four-part walk:
+# fact -> what it is really saying -> real-world ripple -> what you can do.
+DEEP_WALK_VERSION = 2
 DEEP_MAX_OUTPUT_TOKENS = 8192
-DEEP_MAX_ARTICLE_CHARS = 2200
+DEEP_MAX_ARTICLE_CHARS = 2600
+
+# Every live walk gets a second Gemini pass that applies the bundled
+# humanizer skill (engine/humanizer_skill.md). Turn it off to save quota
+# or latency, at the cost of less natural prose.
+HUMANIZER_ENABLED = True
+HUMANIZER_MAX_OUTPUT_TOKENS = 8192
 
 # Scraping settings - Configured for 15-Minute Auto-Refresh!
 SCRAPE_INTERVAL_MINUTES = 15

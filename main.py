@@ -14,7 +14,7 @@ from db.database import (
 )
 from scraper.news_scraper import run_all_scrapers
 from scraper.bypass_utils import fetch_page_content, extract_clean_article_text
-from engine.feynman import generate_deep_walk, derive_legacy_columns, build_legacy_walk
+from engine.feynman import generate_deep_walk, derive_legacy_columns, prepare_walk_for_reader
 from engine.jargon_dictionary import FINANCIAL_JARGON_DB
 from scheduler.cron_job import start_hourly_scheduler
 
@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="The Deep Walk — First-Principles Indian Finance",
-    description="Indian financial news explained as one continuous walk: the fact, the real institutions, the governing mathematics, the incentives, the emotions, and your own money.",
+    description="Indian financial news explained as one continuous walk: what happened, what it is really saying, who feels it across society, and what you can do.",
     version="3.0.0",
     lifespan=lifespan
 )
@@ -77,16 +77,12 @@ def public_article(article: dict) -> dict:
 @app.get("/api/article/{article_id}")
 def fetch_article_detail(article_id: int):
     """One story plus its Deep Walk. Old stories are adapted server-side into
-    the same continuous format so the frontend never needs two layouts."""
+    the same four-part format so the frontend never needs two layouts."""
     article = get_article_by_id(article_id)
     if not article:
         raise HTTPException(status_code=404, detail="Article not found")
 
-    walk = article.get("deep_explanation")
-    walk_source = "deep"
-    if not walk:
-        walk = build_legacy_walk(article)
-        walk_source = "unexplained" if (walk.get("meta") or {}).get("unexplained") else "legacy"
+    walk, walk_source = prepare_walk_for_reader(article)
 
     return {
         "status": "success",

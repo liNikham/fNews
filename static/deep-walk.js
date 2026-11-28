@@ -1,19 +1,16 @@
 /* ==========================================================================
    THE DEEP WALK — continuous reader renderer
-   One walk: fact -> inside the machine -> the math -> who benefits ->
-   the emotion -> your money -> the frame that stays.
+   Four parts, one read: fact -> what it is really saying -> real-world
+   ripple -> what you can do. No formula chapter, no machine tour, no frame.
    ========================================================================== */
 (function () {
     'use strict';
 
     const CHAPTERS = [
         { key: 'what', num: '01', label: 'The fact', nav: 'Fact' },
-        { key: 'machine', num: '02', label: 'Inside the machine', nav: 'Inside' },
-        { key: 'math', num: '03', label: 'The math', nav: 'Math' },
-        { key: 'claim', num: '04', label: 'The catch', nav: 'The catch' },
-        { key: 'human', num: '05', label: 'The emotion', nav: 'Emotion' },
-        { key: 'money', num: '06', label: 'Your money', nav: 'Your money' },
-        { key: 'picture', num: '07', label: 'The frame', nav: 'The frame' }
+        { key: 'meaning', num: '02', label: 'What it is really saying', nav: 'Really saying' },
+        { key: 'ripple', num: '03', label: 'The real-world ripple', nav: 'Ripple' },
+        { key: 'action', num: '04', label: 'What you can do', nav: 'Action' }
     ];
 
     const cache = new Map();
@@ -57,9 +54,6 @@
         return html;
     }
 
-    // Supports paragraphs, **bold**, *italic*, - bullets, numbered lists and
-    // [[term|definition]] inline glossary chips. Everything is escaped first;
-    // only the markup created here is ever injected.
     function renderRichText(raw) {
         if (!raw) return '';
         const terms = [];
@@ -137,7 +131,7 @@
     }
 
     // ----------------------------------------------------------------------
-    // Chapter renderers
+    // Part renderers
     // ----------------------------------------------------------------------
 
     function chapterHeader(meta, data) {
@@ -160,185 +154,65 @@
         return `${chapterHeader(CHAPTERS[0], data)}${prose(data.body)}`;
     }
 
-    function renderMachine(data) {
-        return `${chapterHeader(CHAPTERS[1], data)}${prose(data.body)}`;
+    function verdictMeta(verdict) {
+        const value = String(verdict || 'mixed').toLowerCase();
+        if (value === 'information') return { label: 'Information', cls: 'signal-signal' };
+        if (value === 'noise') return { label: 'Mostly noise', cls: 'signal-noise' };
+        return { label: 'Mixed', cls: 'signal-mixed' };
     }
 
-    function renderMath(data, walk) {
-        const hasFormula = data.formula_status === 'derived' && data.formula;
-        let html = chapterHeader(CHAPTERS[2], data);
+    function renderMeaning(data) {
+        let html = chapterHeader(CHAPTERS[1], data);
 
-        if (data.intro) html += prose(data.intro);
-
-        if (hasFormula) {
+        if (data.honest_translation) {
             html += `
-                <div class="blackboard">
-                    <div class="blackboard-label">The governing equation</div>
-                    ${data.formula_name ? `<div class="blackboard-name">${escapeHtml(data.formula_name)}</div>` : ''}
-                    <div class="blackboard-formula">${escapeHtml(data.formula)}</div>
-                </div>
-            `;
-        } else {
-            html += `
-                <div class="math-noneeded">
-                    <div class="math-block-label">No formula forced here</div>
-                    <div class="chapter-prose">${renderRichText(data.when_it_breaks || data.intro || 'This story is better explained without forcing an equation onto it.')}</div>
+                <div class="honest-translation">
+                    <div class="translation-label">The honest translation</div>
+                    <div class="translation-text">${renderRichText(data.honest_translation)}</div>
                 </div>
             `;
         }
 
-        if (data.symbols && data.symbols.length) {
+        const verdict = verdictMeta(data.verdict);
+        if (data.verdict_reason) {
             html += `
-                <div class="symbol-wrap">
-                    <div class="math-block-label">What each symbol is in the real story</div>
-                    <table class="symbol-table">
-                        ${data.symbols.map(function (symbol) {
-                            return `<tr><td>${escapeHtml(symbol.symbol)}</td><td>${escapeHtml(symbol.meaning)}</td></tr>`;
-                        }).join('')}
-                    </table>
+                <div class="verdict-row">
+                    <span class="signal-badge ${verdict.cls}">${verdict.label}</span>
+                    <div class="verdict-reason">${renderRichText(data.verdict_reason)}</div>
                 </div>
             `;
         }
 
-        const sections = [
-            ['Where the equation comes from', data.where_it_comes_from],
-            ['Worked with real numbers', data.worked_example],
-            ['Turn the knob', data.turn_the_knob],
-            ['When the equation breaks', data.when_it_breaks]
-        ];
-
-        sections.forEach(function (entry) {
-            if (!entry[1]) return;
-            html += `
-                <div class="math-section">
-                    <div class="math-block-label">${entry[0]}</div>
-                    <div class="chapter-prose math-prose">${renderRichText(entry[1])}</div>
-                </div>
-            `;
-        });
-
-        const arithmetic = walk.verified_arithmetic || [];
-        if (arithmetic.length) {
-            html += `
-                <div class="checked-math">
-                    <div class="checked-math-head">
-                        <span>Checked arithmetic</span>
-                        <span>computed on the server, not by the model</span>
-                    </div>
-                    ${arithmetic.map(function (row) {
-                        return `
-                            <div class="checked-math-row">
-                                <div class="checked-math-label">${escapeHtml(row.label)}</div>
-                                <div class="checked-math-value">${escapeHtml(row.value)}</div>
-                                ${row.note ? `<div class="checked-math-note">${escapeHtml(row.note)}</div>` : ''}
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            `;
-        }
-
-        return html;
-    }
-
-    function claimCard(label, text) {
-        if (!text) return '';
-        return `
-            <div class="claim-card">
-                <div class="claim-card-label">${escapeHtml(label)}</div>
-                <div class="claim-card-text">${renderRichText(text)}</div>
-            </div>
-        `;
-    }
-
-    function renderClaim(data) {
-        const signal = (data.signal_call || 'mixed').toLowerCase();
-        const signalLabel = signal === 'signal' ? 'Real signal' : signal === 'noise' ? 'Mostly noise' : 'Mixed';
-        let html = chapterHeader(CHAPTERS[3], data);
-
-        html += `
-            <div class="signal-row">
-                <span class="signal-badge signal-${escapeHtml(signal)}">${escapeHtml(signalLabel)}</span>
-                ${data.signal_reason ? `<div class="signal-reason">${renderRichText(data.signal_reason)}</div>` : ''}
-            </div>
-        `;
-
-        if (data.intro) html += prose(data.intro);
-
-        html += '<div class="claim-grid">';
-        html += claimCard('The claim, precisely', data.claim);
-        html += claimCard('Who profits if you believe it', data.who_benefits);
-        html += claimCard('What the headline leaves out', data.left_out);
-        html += claimCard('How to falsify the claim', data.falsify);
-        html += '</div>';
-
-        if (data.fine_print && data.fine_print.length) {
-            html += `
-                <div class="fine-print">
-                    <div class="math-block-label">The fine print that costs you money</div>
-                    <ul class="fine-print-list">
-                        ${data.fine_print.map(function (item) { return `<li>${renderRichText(item)}</li>`; }).join('')}
-                    </ul>
-                </div>
-            `;
-        }
-
-        return html;
-    }
-
-    function renderHuman(data) {
-        let html = chapterHeader(CHAPTERS[4], data);
         html += prose(data.body);
-        if (data.rule) {
-            html += `
-                <div class="rule-card">
-                    <div class="rule-label">The rule to keep</div>
-                    <div class="rule-text">${renderRichText(data.rule)}</div>
-                </div>
-            `;
-        }
         return html;
     }
 
-    function renderMoney(data) {
-        let html = chapterHeader(CHAPTERS[5], data);
+    function renderRipple(data) {
+        let html = chapterHeader(CHAPTERS[2], data);
         if (data.intro) html += prose(data.intro);
 
-        if (data.capital_check) {
-            html += `
-                <div class="capital-check">
-                    <div class="capital-check-label">Your ₹2,00,000 check</div>
-                    <div class="capital-check-text">${renderRichText(data.capital_check)}</div>
-                </div>
-            `;
-        }
-
-        if (data.moves && data.moves.length) {
-            html += `
-                <div class="ledger">
-                    <div class="ledger-head">
-                        <span>Move</span><span>Amount</span><span>Why</span>
+        const sections = data.sections || [];
+        if (sections.length) {
+            html += '<div class="ripple-map">';
+            sections.forEach(function (section) {
+                html += `
+                    <div class="ripple-stop">
+                        <div class="ripple-marker"><span class="ripple-dot"></span></div>
+                        <div class="ripple-content">
+                            <div class="ripple-who">${escapeHtml(section.who)}</div>
+                            <div class="chapter-prose ripple-prose">${renderRichText(section.body)}</div>
+                        </div>
                     </div>
-                    ${data.moves.map(function (move) {
-                        return `
-                            <div class="ledger-row">
-                                <div class="ledger-move">${renderRichText(move.move)}</div>
-                                <div class="ledger-amount">${escapeHtml(move.amount || '—')}</div>
-                                <div class="ledger-why">${renderRichText(move.why || '')}</div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            `;
+                `;
+            });
+            html += '</div>';
         }
 
-        if (data.dont_do && data.dont_do.length) {
+        if (data.you) {
             html += `
-                <div class="dont-do">
-                    <div class="math-block-label">What not to do with this news</div>
-                    <ul>
-                        ${data.dont_do.map(function (item) { return `<li>${renderRichText(item)}</li>`; }).join('')}
-                    </ul>
+                <div class="ripple-you">
+                    <div class="ripple-you-label">Where you sit</div>
+                    <div class="chapter-prose">${renderRichText(data.you)}</div>
                 </div>
             `;
         }
@@ -346,69 +220,48 @@
         return html;
     }
 
-    function renderPicture(data) {
-        let html = chapterHeader(CHAPTERS[6], data);
+    function renderAction(data) {
+        let html = chapterHeader(CHAPTERS[3], data);
+        if (data.body) html += prose(data.body);
 
-        html += `
-            <div class="keepsake">
-                ${data.scene ? `<div class="keepsake-scene">${renderRichText(data.scene)}</div>` : ''}
+        if (data.small_action) {
+            html += `
+                <div class="action-callout">
+                    <div class="action-label">One small action this week</div>
+                    <div class="action-text">${renderRichText(data.small_action)}</div>
+                </div>
+            `;
+        }
 
-                ${data.three_lines && data.three_lines.length ? `
-                    <div class="keepsake-section">
-                        <div class="keepsake-label">The whole walk in three lines</div>
-                        <ol class="keepsake-three">
-                            ${data.three_lines.map(function (line) { return `<li>${renderRichText(line)}</li>`; }).join('')}
-                        </ol>
-                    </div>
-                ` : ''}
+        if (data.ignore && data.ignore.length) {
+            html += `
+                <div class="ignore-box">
+                    <div class="action-label">What you can ignore</div>
+                    <ul>${data.ignore.map(function (item) {
+                        return `<li>${renderRichText(item)}</li>`;
+                    }).join('')}</ul>
+                </div>
+            `;
+        }
 
-                ${data.questions && data.questions.length ? `
-                    <div class="keepsake-section">
-                        <div class="keepsake-label">Questions to carry to the next headline</div>
-                        <ul class="keepsake-questions">
-                            ${data.questions.map(function (item) { return `<li>${renderRichText(item)}</li>`; }).join('')}
-                        </ul>
-                    </div>
-                ` : ''}
-
-                ${data.watch_next && data.watch_next.length ? `
-                    <div class="keepsake-section">
-                        <div class="keepsake-label">What to watch next</div>
-                        <div class="watch-chips">
-                            ${data.watch_next.map(function (item) { return `<span class="watch-chip">${escapeHtml(plainText(item))}</span>`; }).join('')}
-                        </div>
-                    </div>
-                ` : ''}
-
-                ${data.words_you_own && data.words_you_own.length ? `
-                    <div class="keepsake-section">
-                        <div class="keepsake-label">Words you now own</div>
-                        <div class="word-list">
-                            ${data.words_you_own.map(function (word) {
-                                return `<div class="word-pill"><strong>${escapeHtml(word.term)}</strong><span>${escapeHtml(word.meaning)}</span></div>`;
-                            }).join('')}
-                        </div>
-                    </div>
-                ` : ''}
-            </div>
-        `;
+        if (data.durable_lesson) {
+            html += `<div class="lesson-line">${renderRichText(data.durable_lesson)}</div>`;
+        }
 
         return html;
     }
 
     function renderInvite() {
         const steps = [
-            ['01', 'Go inside the institution', 'Follow the money through the real rooms, ledgers, screens and settlement windows where it actually moves.'],
-            ['02', 'Derive the formula', 'One governing equation, built from a rupee, with your numbers and a parameter you can turn.'],
-            ['03', 'Interrogate the claim', 'Who profits if you believe the headline, what it leaves out, and the test that would falsify it.'],
-            ['04', 'Map the emotion', 'Who is afraid, who is greedy, what you will feel, and the rule that protects you from the urge.'],
-            ['05', 'Check your money', 'A plan for ₹50,000 a month and ₹2,00,000 in savings, starting with the emergency floor.'],
-            ['06', 'Leave a frame', 'One real image, three sentences, and the questions to carry to the next headline.']
+            ['01', 'The fact', 'What actually happened, in plain language, with every financial term decoded where it appears.'],
+            ['02', 'What it is really saying', 'The headline against the substance: who is speaking, what is omitted, and whether the urgency is earned.'],
+            ['03', 'The real-world ripple', 'Who feels it from the bottom of the ladder to the top, across sectors, inside finance, and through the state and the world. Where you sit.'],
+            ['04', 'What you can do', 'The long-term lesson, the blind spot it exposes, and one small action for this week.']
         ];
         return `
             <section class="walk-invite">
                 <div class="walk-invite-kicker">The full walk covers</div>
-                <h3 class="walk-invite-title">Seven rooms, one continuous read.</h3>
+                <h3 class="walk-invite-title">Four parts, one continuous read.</h3>
                 <div class="walk-invite-grid">
                     ${steps.map(function (step) {
                         return `<div class="walk-invite-step"><span class="walk-invite-num">${step[0]}</span><div><strong>${step[1]}</strong><p>${step[2]}</p></div></div>`;
@@ -425,12 +278,9 @@
         let inner = '';
         switch (meta.key) {
             case 'what': inner = renderWhat(data); break;
-            case 'machine': inner = renderMachine(data); break;
-            case 'math': inner = renderMath(data, walk); break;
-            case 'claim': inner = renderClaim(data); break;
-            case 'human': inner = renderHuman(data); break;
-            case 'money': inner = renderMoney(data); break;
-            case 'picture': inner = renderPicture(data); break;
+            case 'meaning': inner = renderMeaning(data); break;
+            case 'ripple': inner = renderRipple(data); break;
+            case 'action': inner = renderAction(data); break;
             default: inner = '';
         }
         return `<section class="walk-chapter walk-chapter-${meta.key}" id="chapter-${meta.key}">${inner}</section>`;
@@ -449,23 +299,24 @@
         if (element) element.textContent = value;
     }
 
-    function sourceLabel(source, meta) {
-        if (meta && meta.generator === 'local') return 'Offline walk';
+    function sourceLabel(source, walk) {
+        const meta = (walk && walk.meta) || {};
+        if (meta.generator === 'local') return 'Offline walk';
         if (source === 'unexplained') return 'Not walked yet';
-        if (source === 'legacy') return 'Rebuilt from older analysis';
+        if (meta.needs_rebuild || source === 'legacy') return 'Partial older walk';
         return 'Deep walk';
     }
 
     function bannerHtml(source, walk) {
-        const meta = walk.meta || {};
+        const meta = (walk && walk.meta) || {};
         if (meta.generator === 'local') {
-            return `<div class="walk-banner banner-offline"><strong>Offline walk.</strong> The live AI could not be reached${meta.fallback_reason ? ` (${escapeHtml(meta.fallback_reason)})` : ''}. The real-system camera walk and the checked arithmetic are here; the story-specific reporting is not. Re-run when the AI is available.</div>`;
+            return `<div class="walk-banner banner-offline"><strong>Offline walk.</strong> The live AI could not be reached${meta.fallback_reason ? ` (${escapeHtml(meta.fallback_reason)})` : ''}. The real-world channels and questions are here; the story-specific reporting is not. Rebuild when the AI is available.</div>`;
         }
         if (source === 'unexplained') {
-            return `<div class="walk-banner banner-unexplained"><strong>This story has not been walked yet.</strong> Start the Deep Walk to get the camera tour, the formula, the incentive map, the emotional trap, and the plan for your ₹50,000 and ₹2,00,000.</div>`;
+            return `<div class="walk-banner banner-unexplained"><strong>This story has not been walked yet.</strong> Start the Deep Walk to get the fact, the real meaning, the real-world ripple across society, and one useful next step.</div>`;
         }
-        if (source === 'legacy') {
-            return `<div class="walk-banner banner-legacy"><strong>Older analysis.</strong> This walk was rebuilt from the previous tabbed engine. It has the outline, but not the math room, the incentive interrogation, or the checked arithmetic. Build the full walk to upgrade it.</div>`;
+        if (meta.needs_rebuild || source === 'legacy') {
+            return `<div class="walk-banner banner-legacy"><strong>Partial older walk.</strong> This was rebuilt from an older analysis. The real-world ripple map is missing, and the older formula and frame chapters are gone. Rebuild it for the full four-part walk.</div>`;
         }
         return '';
     }
@@ -474,13 +325,13 @@
         const meta = (walk && walk.meta) || {};
         setText('modalCategory', article.category || 'Finance');
         setText('modalImportance', `Score ${article.importance_score || 8}/10`);
-        setText('modalSource', `${article.source_name || 'Publisher'} • ${sourceLabel(source, meta)}`);
+        setText('modalSource', `${article.source_name || 'Publisher'} • ${sourceLabel(source, walk)}`);
 
         const minutes = (walk && walk.reading_minutes) || 0;
         if (source === 'unexplained') {
             setText('modalReadTime', 'Summary only');
         } else {
-            setText('modalReadTime', minutes ? `${minutes} min deep read` : 'Deep walk');
+            setText('modalReadTime', minutes ? `${minutes} min read` : 'Deep walk');
         }
 
         const title = document.getElementById('modalTitle');
@@ -504,9 +355,8 @@
         if (simplifyBtn) {
             const label = simplifyBtn.querySelector('span');
             if (label) {
-                label.textContent = (source === 'legacy' || source === 'unexplained')
-                    ? 'Build the full walk'
-                    : 'Re-walk with AI';
+                const needsBuild = source === 'unexplained' || meta.needs_rebuild || source === 'legacy';
+                label.textContent = needsBuild ? 'Build the full walk' : 'Re-walk with AI';
             }
             simplifyBtn.disabled = false;
         }
@@ -636,7 +486,7 @@
                 <div class="walk-loading">
                     <div class="spinner"></div>
                     <div class="walk-loading-title">Opening the Deep Walk…</div>
-                    <div class="walk-loading-sub">Fetching the fact layer, the system tour, the math, and the incentives.</div>
+                    <div class="walk-loading-sub">Fetching the fact, the framing, the real-world ripple, and the next step.</div>
                 </div>
             `;
         }
@@ -709,32 +559,22 @@
             parts.push(chapter.title || meta.label);
             if (chapter.bridge) parts.push(plainText(chapter.bridge));
 
-            if (meta.key === 'math') {
-                ['intro', 'where_it_comes_from', 'worked_example', 'turn_the_knob', 'when_it_breaks'].forEach(function (key) {
-                    if (chapter[key]) parts.push(plainText(chapter[key]));
-                });
-                (chapter.symbols || []).forEach(function (symbol) {
-                    parts.push(`${symbol.symbol}: ${symbol.meaning}`);
-                });
-                (walk.verified_arithmetic || []).forEach(function (row) {
-                    parts.push(`${row.label}: ${row.value}`);
-                });
-            } else if (meta.key === 'claim') {
-                ['intro', 'claim', 'who_benefits', 'left_out', 'falsify', 'signal_reason'].forEach(function (key) {
-                    if (chapter[key]) parts.push(plainText(chapter[key]));
-                });
-                (chapter.fine_print || []).forEach(function (item) { parts.push(plainText(item)); });
-            } else if (meta.key === 'money') {
+            if (meta.key === 'meaning') {
+                if (chapter.honest_translation) parts.push(plainText(chapter.honest_translation));
+                if (chapter.verdict_reason) parts.push(plainText(chapter.verdict_reason));
+                if (chapter.body) parts.push(plainText(chapter.body));
+            } else if (meta.key === 'ripple') {
                 if (chapter.intro) parts.push(plainText(chapter.intro));
-                if (chapter.capital_check) parts.push(plainText(chapter.capital_check));
-                (chapter.moves || []).forEach(function (move) {
-                    parts.push(`${move.move} ${move.amount || ''} ${move.why || ''}`);
+                (chapter.sections || []).forEach(function (section) {
+                    parts.push(section.who);
+                    parts.push(plainText(section.body));
                 });
-                (chapter.dont_do || []).forEach(function (item) { parts.push(plainText(item)); });
-            } else if (meta.key === 'picture') {
-                if (chapter.scene) parts.push(plainText(chapter.scene));
-                (chapter.three_lines || []).forEach(function (line) { parts.push(plainText(line)); });
-                (chapter.watch_next || []).forEach(function (line) { parts.push(plainText(line)); });
+                if (chapter.you) parts.push(plainText(chapter.you));
+            } else if (meta.key === 'action') {
+                if (chapter.body) parts.push(plainText(chapter.body));
+                if (chapter.small_action) parts.push(plainText(chapter.small_action));
+                (chapter.ignore || []).forEach(function (item) { parts.push(plainText(item)); });
+                if (chapter.durable_lesson) parts.push(plainText(chapter.durable_lesson));
             } else if (chapter.body) {
                 parts.push(plainText(chapter.body));
             }

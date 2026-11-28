@@ -1,0 +1,253 @@
+/* ==========================================================================
+   FOUR-PART WALK — meaning, ripple, action
+   ========================================================================== */
+
+.honest-translation {
+    margin: 20px 0 18px;
+    padding: 20px 22px;
+    background:
+        radial-gradient(110% 150% at 0% 0%, rgba(153, 98, 19, 0.08), transparent 60%),
+        var(--bg-linen);
+    border: 1px solid var(--border-medium);
+    border-left: 4px solid var(--accent-ochre);
+    border-radius: 12px;
+}
+
+.translation-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-ochre);
+    margin-bottom: 8px;
+}
+
+.translation-text {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: clamp(20px, 2.4vw, 25px);
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--text-primary);
+}
+
+.translation-text p {
+    margin: 0;
+}
+
+.verdict-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 0 20px;
+}
+
+.verdict-reason {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    padding-top: 2px;
+}
+
+.verdict-reason p {
+    margin: 0;
+}
+
+/* Ripple map: one vertical path through society. */
+.ripple-map {
+    position: relative;
+    margin: 26px 0 20px;
+    padding-left: 26px;
+}
+
+.ripple-map::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 9px;
+    bottom: 9px;
+    width: 1px;
+    background: var(--border-medium);
+}
+
+.ripple-stop {
+    position: relative;
+    padding: 0 0 26px;
+}
+
+.ripple-stop:last-child {
+    padding-bottom: 4px;
+}
+
+.ripple-marker {
+    position: absolute;
+    left: -26px;
+    top: 3px;
+    width: 15px;
+    display: flex;
+    justify-content: center;
+}
+
+.ripple-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-ochre);
+    box-shadow: 0 0 0 4px var(--bg-surface);
+}
+
+.ripple-who {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--accent-ochre);
+    margin-bottom: 6px;
+}
+
+.ripple-prose {
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.ripple-you {
+    margin: 26px 0 8px;
+    padding: 20px 22px;
+    background: var(--bg-linen);
+    border: 1px solid var(--border-medium);
+    border-left: 3px solid var(--accent-pista);
+    border-radius: 14px;
+}
+
+.ripple-you-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-pista);
+    margin-bottom: 7px;
+}
+
+.ripple-you .chapter-prose {
+    font-size: 18px;
+}
+
+/* Action: long-term awareness, one small step, what to ignore. */
+.action-callout {
+    margin: 24px 0 18px;
+    padding: 18px 20px;
+    background: var(--accent-pista-soft);
+    border-left: 3px solid var(--accent-pista);
+    border-radius: 10px;
+}
+
+.action-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 6px;
+}
+
+.action-callout .action-label {
+    color: var(--accent-pista);
+}
+
+.action-text {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-primary);
+}
+
+.action-text p {
+    margin: 0;
+}
+
+.ignore-box {
+    margin: 20px 0;
+    padding: 16px 18px;
+    background: var(--bg-linen);
+    border: 1px dashed var(--border-medium);
+    border-radius: 10px;
+}
+
+.ignore-box ul {
+    margin: 0 0 0 1.1em;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.ignore-box li {
+    margin-bottom: 6px;
+}
+
+.ignore-box li::marker {
+    color: var(--accent-terracotta);
+}
+
+.lesson-line {
+    margin: 26px 0 4px;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--border-subtle);
+    font-family: 'Newsreader', Georgia, serif;
+    font-style: italic;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--text-primary);
+}
+
+.lesson-line p {
+    margin: 0;
+}
+
+@media (max-width: 820px) {
+    .honest-translation {
+        padding: 16px 17px;
+    }
+
+    .translation-text {
+        font-size: 20px;
+    }
+
+    .ripple-map {
+        padding-left: 22px;
+        margin-top: 22px;
+    }
+
+    .ripple-marker {
+        left: -22px;
+    }
+
+    .ripple-prose {
+        font-size: 17px;
+    }
+
+    .ripple-you {
+        padding: 17px;
+    }
+
+    .ripple-you .chapter-prose {
+        font-size: 17px;
+    }
+
+    .action-callout {
+        padding: 15px 16px;
+    }
+
+    .action-text {
+        font-size: 17px;
+    }
+
+    .lesson-line {
+        font-size: 19px;
+    }
+}
